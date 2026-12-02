@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { MapPin, Phone } from "lucide-react";
 import "./globals.css";
@@ -13,11 +14,13 @@ export const metadata: Metadata = {
   description: `Browse pre-owned cars, motorcycles and more in ${store.location}. Contact the dealership for current availability and viewing details.`,
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+
   return (
     <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider>
+        <ThemeProvider nonce={nonce}>
           <SiteHeader brand={store.name} />
           <main><PageTransition>{children}</PageTransition></main>
           <footer className="site-footer">
