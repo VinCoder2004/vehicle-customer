@@ -67,7 +67,7 @@ h3 { letter-spacing: -.025em; }
 .text-link { display: inline-flex; align-items: center; gap: 7px; color: var(--brand); font-weight: 700; font-size: .87rem; transition: gap .2s ease; }
 .text-link:hover { gap: 11px; }
 
-/* Header */
+
 .site-header { position: sticky; top: 0; z-index: 50; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(18px); border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent); }
 .header-inner { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .brand-lockup { display: inline-flex; align-items: center; gap: 10px; min-width: 175px; }
@@ -84,7 +84,7 @@ h3 { letter-spacing: -.025em; }
 .header-cta { min-height: 42px; padding-inline: 14px; font-size: .82rem; }
 .mobile-menu-button, .mobile-nav { display: none; }
 
-/* Hero */
+
 .hero-section { position: relative; overflow: hidden; isolation: isolate; background: var(--hero); color: #f7f6f1; min-height: 620px; display: flex; align-items: center; }
 .hero-section::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .17; background-image: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 66px 66px; mask-image: linear-gradient(90deg, black, transparent 85%); }
 .hero-orb { position: absolute; z-index: -1; border-radius: 50%; filter: blur(1px); pointer-events: none; }
@@ -121,7 +121,7 @@ h3 { letter-spacing: -.025em; }
 .hero-location span { color: #e8e9e4; font-size: .7rem; letter-spacing: 0; margin-top: 3px; }
 .hero-bottom-line { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 14px max(24px, calc((100% - 1190px)/2)); border-top: 1px solid rgba(255,255,255,.1); color: #778078; font-size: .59rem; letter-spacing: .16em; font-weight: 700; }
 
-/* Trust and home sections */
+
 .trust-strip { background: var(--surface); border-bottom: 1px solid var(--line); }
 .trust-strip-inner { min-height: 70px; display: flex; justify-content: space-around; align-items: center; gap: 20px; }
 .trust-strip span { display: inline-flex; align-items: center; gap: 9px; color: var(--muted); font-size: .8rem; font-weight: 600; }
@@ -170,7 +170,7 @@ h3 { letter-spacing: -.025em; }
 .closing-cta p { margin: 0; color: #aeb7b0; }
 .cta-decoration { position: absolute; right: 21%; top: -105px; color: rgba(255,255,255,.035); font: 700 24rem 'Space Grotesk', sans-serif; line-height: 1; pointer-events: none; }
 
-/* Catalog */
+
 .catalog-banner, .static-hero { position: relative; overflow: hidden; background: var(--hero); color: #f7f6f1; padding: 74px 0 60px; }
 .catalog-banner::after, .static-hero::after { content: ''; position: absolute; width: 500px; height: 500px; right: 5%; top: -340px; border-radius: 50%; background: radial-gradient(circle, rgba(232,117,50,.23), transparent 68%); pointer-events: none; }
 .catalog-banner h1, .static-hero h1 { max-width: 760px; margin: 17px 0 14px; font-size: clamp(2.8rem, 5vw, 4.6rem); }
@@ -198,14 +198,14 @@ h3 { letter-spacing: -.025em; }
 .empty-state p { max-width: 430px; margin: 0 0 18px; font-size: .85rem; }
 .empty-icon { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--brand-soft); color: var(--brand); }
 
-/* Vehicle detail */
+
 .detail-page { padding-top: 32px; }
 .back-link { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: .82rem; font-weight: 700; margin-bottom: 24px; transition: color .2s ease; }
 .back-link:hover { color: var(--brand); }
 .detail-layout { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(310px, .75fr); align-items: start; gap: 34px; }
 .detail-main { min-width: 0; }
 .detail-photo-wrap { position: relative; }
-.detail-photo { overflow: hidden; aspect-ratio: 1.5 / 1; border-radius: 15px; background: var(--surface-soft); border: 1px solid var(--line); }
+.detail-photo { position: relative; overflow: hidden; aspect-ratio: 1.5 / 1; border-radius: 15px; background: var(--surface-soft); border: 1px solid var(--line); }
 .detail-photo img { width: 100%; height: 100%; object-fit: cover; }
 .detail-status { top: 17px; left: 17px; }
 .detail-spec-section { padding-top: 38px; }
@@ -236,7 +236,7 @@ h3 { letter-spacing: -.025em; }
 .detail-help-card p { margin: 6px 0 10px; color: var(--muted); font-size: .77rem; }
 .related-section { padding-top: 75px; }
 
-/* Static pages */
+
 .static-hero { padding: 84px 0 76px; }
 .static-hero h1 { max-width: 850px; }
 .static-content { padding-block: 66px 90px; }
@@ -265,7 +265,7 @@ h3 { letter-spacing: -.025em; }
 .not-found h1 { max-width: 650px; margin: 10px 0; font-size: clamp(2.4rem, 5vw, 4rem); }
 .not-found p { max-width: 520px; }
 
-/* Footer */
+
 .site-footer { margin-top: 40px; padding-top: 54px; background: #171b19; color: #f4f4ef; }
 .footer-main { display: grid; grid-template-columns: 1.5fr .7fr 1fr; gap: 50px; padding-bottom: 45px; }
 .footer-brand .brand-name { color: #f4f4ef; }
@@ -389,7 +389,7 @@ h3 { letter-spacing: -.025em; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
 
-/* Brand and editorial refinements: grounded local pre-owned dealership, not a generic SaaS theme. */
+
 :root {
   --bg: #f3f1eb;
   --surface: #fffefa;

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Gauge, Fuel, Settings2 } from "lucide-react";
 import type { Unit } from "@/lib/catalog";
 import { km, peso } from "@/lib/format";
@@ -9,8 +10,7 @@ export default function VehicleCard({ unit }: { unit: Unit }) {
   return (
     <Link href={`/vehicles/${encodeURIComponent(unit.unit_id)}`} className="vehicle-card">
       <div className="vehicle-card-image">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} loading="lazy" />
+        <Image src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} fill sizes="(max-width: 680px) 100vw, (max-width: 1100px) 50vw, 33vw" />
         <span className={`status-pill ${reserved ? "status-reserved" : "status-available"}`}><i />{reserved ? "Reserved" : "Available"}</span>
         <span className="card-arrow"><ArrowUpRight size={18} /></span>
       </div>

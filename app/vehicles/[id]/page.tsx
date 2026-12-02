@@ -1,25 +1,28 @@
 import Link from "next/link";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, ArrowUpRight, CalendarDays, Fuel, Gauge, MapPin, Palette, Phone, Settings2, ShieldCheck } from "lucide-react";
 import VehicleCard from "@/components/VehicleCard";
 import Reveal from "@/components/Reveal";
-import { getCatalog, getUnit } from "@/lib/catalog";
+import { getCatalog } from "@/lib/catalog";
 import { km, listedAgo, peso, store } from "@/lib/format";
 import { vehicleImage } from "@/lib/images";
 
 type Props = { params: Promise<{ id: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const unit = await getUnit(decodeURIComponent((await params).id));
+  const unitId = (await params).id;
+  const unit = (await getCatalog()).find((item) => item.unit_id === unitId) ?? null;
   return { title: unit ? `${unit.model_year ?? ""} ${unit.name}`.trim() : "Vehicle not found" };
 }
 
 export default async function VehicleDetail({ params }: Props) {
-  const id = decodeURIComponent((await params).id);
-  const unit = await getUnit(id);
+  const id = (await params).id;
+  const catalog = await getCatalog();
+  const unit = catalog.find((item) => item.unit_id === id);
   if (!unit) notFound();
   const reserved = unit.status === "Reserved";
-  const related = (await getCatalog()).filter((u) => u.unit_id !== unit.unit_id && u.category === unit.category && u.status === "In Stock").slice(0, 3);
+  const related = catalog.filter((u) => u.unit_id !== unit.unit_id && u.category === unit.category && u.status === "In Stock").slice(0, 3);
   const specs = [
     { label: "Brand", value: unit.brand, icon: ShieldCheck },
     { label: "Vehicle type", value: unit.category, icon: Settings2 },
@@ -37,8 +40,7 @@ export default async function VehicleDetail({ params }: Props) {
       <div className="detail-layout">
         <div className="detail-main">
           <Reveal><div className="detail-photo-wrap"><div className="detail-photo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} />
+            <Image src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} fill priority sizes="(max-width: 900px) 100vw, 62vw" />
           </div><span className={`status-pill detail-status ${reserved ? "status-reserved" : "status-available"}`}><i />{reserved ? "Reserved" : "Available to view"}</span></div></Reveal>
           <Reveal><section className="detail-spec-section"><div className="eyebrow">VEHICLE OVERVIEW</div><h2>Know the details.</h2><div className="spec-grid">{specs.map(({ label, value, icon: Icon }) => <div className="spec-item" key={label}><span className="spec-icon"><Icon size={17} /></span><span><small>{label}</small><strong>{value}</strong></span></div>)}</div></section></Reveal>
           <Reveal><div className="detail-note"><ShieldCheck size={20} /><div><strong>Take a closer look before you decide.</strong><p>Vehicle details shown here are based on the information currently available in our catalog. Contact the dealership to ask about condition, history, and viewing arrangements.</p></div></div></Reveal>

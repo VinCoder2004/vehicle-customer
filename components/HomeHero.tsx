@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowRight, MapPin, Search } from "lucide-react";
 
@@ -31,8 +32,7 @@ export default function HomeHero({ count, image, location }: { count: number; im
         </div>
         <motion.div className="hero-visual" initial={reduce ? false : { opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .8, delay: .12, ease: [.22, 1, .36, 1] }}>
           <div className="hero-image-frame">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={image} alt="A pre-owned vehicle from the current showroom" />
+            <Image src={image} alt="A pre-owned vehicle from the current showroom" fill priority sizes="(max-width: 900px) 100vw, 52vw" />
             <div className="hero-image-caption"><span>IN THE SHOWROOM</span><strong>Take a closer look</strong></div>
           </div>
           <div className="hero-photo-index"><span>01</span><i /> <span>VEHICLES WORTH EXPLORING</span></div>
