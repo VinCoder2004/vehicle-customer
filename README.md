@@ -1,26 +1,22 @@
-# Zyrill Shop (customer side)
+# Customer showroom visual refinement
 
-Public pre-owned vehicle showroom. Reads live inventory from the shared Supabase through the
-read-only `vehicle_catalog` view. It never touches admin tables and never uses the service-role key.
+Apply this focused patch over the existing Zyrill Customer project **after** the previous UI refresh has been applied.
 
-## Setup
-1. In Supabase SQL Editor, run `customer_catalog_phase1.sql` once.
-2. `cp .env.example .env.local` and fill `SUPABASE_URL` and `SUPABASE_ANON_KEY` (anon key only).
-3. `npm install` then `npm run dev` (http://localhost:3000).
+## What changed
+- Replaced the letter-based Z mark with a custom, brand-neutral road/route symbol. It does not use the administrator's name or imply that the admin owns the dealership brand.
+- Kept the actual business display name configurable through `NEXT_PUBLIC_STORE_NAME`; the source's existing fallback remains `SZKC Vehicles`.
+- Refined the homepage into a more grounded local pre-owned vehicle showroom style, with genuine vehicle imagery, a practical search bar, clear inventory count and restrained Motion transitions.
+- Kept Motion page/scroll/interaction animation patterns and the light/dark theme.
+- Replaced the About link/page with a customer-facing How It Works page. `/about` redirects to `/how-it-works`.
+- Updated the showroom heading and footer copy so they do not refer to Zyrill as the dealership brand.
+- Preserved the existing catalog reader, Supabase environment variables, SKU image paths and vehicle detail flow.
 
-## Vehicle photos
+## Apply
+1. Extract this ZIP into the existing customer project folder and allow the matching files to be replaced.
+2. Keep your existing `.env.local`, `lib/catalog.ts`, `lib/images.ts`, `public/vehicles/`, and other project files.
+3. If `NEXT_PUBLIC_STORE_NAME` is set in `.env.local`, use the dealership's actual public-facing name there. Do not set it to the administrator's personal name or Zyrill unless that is the actual brand.
+4. Restart the dev server: `npm run dev`.
 
-A verified photo seed script is included. This expanded batch covers 13 of the 18 catalog SKUs; five models remain on the placeholder. From the project root, run:
+Dependencies used by the previous refresh remain `motion`, `lucide-react`, and `next-themes`. The React Bits-style text/scroll interactions are implemented as lightweight Motion components; no separate React Bits package is required. The visual controls follow shadcn-style conventions without introducing a shadcn CLI setup.
 
-```bash
-node scripts/seed-vehicle-photos.mjs
-```
-
-It downloads the verified, reusable model-reference photographs into `public/vehicles/`. SKUs without a sufficiently exact photo remain on the existing placeholder. To replace an existing local photo intentionally, run `node scripts/seed-vehicle-photos.mjs --force`.
-
-You can also add your own approved photo as `public/vehicles/<SKU>.jpg` (or `.jpeg`, `.png`, `.webp`). The app detects these formats automatically. Source and license details are in `public/vehicles/IMAGE-SOURCES.md`.
-
-**Important:** These are model reference photos, not photographs of the actual individual stock units. The UI labels them accordingly. No Supabase schema, vehicle admin table, or admin workflow is changed by this photo setup.
-
-## Deploy
-Push to GitHub, import as a NEW Vercel project, add the same env vars. It gets its own URL.
+No admin source, Supabase schema, policies, functions, or database records are changed by this patch.

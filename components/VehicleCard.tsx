@@ -1,43 +1,28 @@
 import Link from "next/link";
+import { ArrowUpRight, Gauge, Fuel, Settings2 } from "lucide-react";
 import type { Unit } from "@/lib/catalog";
-import { km, listedAgo, peso } from "@/lib/format";
-import { vehicleImageInfo } from "@/lib/images";
+import { km, peso } from "@/lib/format";
+import { vehicleImage } from "@/lib/images";
 
 export default function VehicleCard({ unit }: { unit: Unit }) {
   const reserved = unit.status === "Reserved";
-  const photo = vehicleImageInfo(unit.sku);
   return (
-    <Link
-      href={`/vehicles/${encodeURIComponent(unit.unit_id)}`}
-      className="card"
-    >
-      <div className="card-img">
+    <Link href={`/vehicles/${encodeURIComponent(unit.unit_id)}`} className="vehicle-card">
+      <div className="vehicle-card-image">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={photo.src}
-          alt={`${unit.model_year ?? ""} ${unit.name}`}
-          loading="lazy"
-        />
-        {photo.isReferencePhoto && (
-          <span className="photo-note">Model reference photo</span>
-        )}
-        <span className={`badge ${reserved ? "badge-reserved" : "badge-ok"}`}>
-          {reserved ? "Reserved" : "Available"}
-        </span>
+        <img src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} loading="lazy" />
+        <span className={`status-pill ${reserved ? "status-reserved" : "status-available"}`}><i />{reserved ? "Reserved" : "Available"}</span>
+        <span className="card-arrow"><ArrowUpRight size={18} /></span>
       </div>
-      <div className="card-body">
-        <h3>
-          {unit.model_year ? `${unit.model_year} ` : ""}
-          {unit.name}
-        </h3>
-        <p className="muted">
-          {km(unit.mileage_km)} · {unit.transmission ?? "—"} ·{" "}
-          {unit.fuel ?? "—"}
-        </p>
-        <p className="muted small">
-          {unit.color} · {listedAgo(unit.added_at)}
-        </p>
-        <p className="price">{peso(unit.price)}</p>
+      <div className="vehicle-card-content">
+        <div className="vehicle-card-kicker"><span>{unit.brand}</span><span>{unit.category}</span></div>
+        <h3>{unit.model_year ? `${unit.model_year} ` : ""}{unit.name}</h3>
+        <div className="vehicle-meta">
+          <span><Gauge size={14} />{km(unit.mileage_km)}</span>
+          <span><Settings2 size={14} />{unit.transmission ?? "—"}</span>
+          <span><Fuel size={14} />{unit.fuel ?? "—"}</span>
+        </div>
+        <div className="vehicle-card-bottom"><strong>{peso(unit.price)}</strong><span>View details <ArrowUpRight size={14} /></span></div>
       </div>
     </Link>
   );

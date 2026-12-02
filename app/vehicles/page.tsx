@@ -1,14 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import VehicleCard from "@/components/VehicleCard";
+import Reveal from "@/components/Reveal";
 import { getCatalog } from "@/lib/catalog";
 
-export const metadata: Metadata = { title: "Vehicles" };
-
+export const metadata: Metadata = { title: "Browse vehicles" };
 type Search = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-const uniq = (list: (string | null)[]) =>
-  [...new Set(list.filter((x): x is string => !!x))].sort();
+const uniq = (list: (string | null)[]) => [...new Set(list.filter((x): x is string => !!x))].sort();
 
 export default async function Vehicles({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
@@ -19,18 +19,8 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
   const transmission = one(sp.transmission);
   const maxPrice = Number(one(sp.max)) || 0;
   const sort = one(sp.sort) || "newest";
-
   const all = await getCatalog();
-  let list = all.filter(
-    (u) =>
-      (!q || `${u.brand} ${u.name} ${u.category}`.toLowerCase().includes(q)) &&
-      (!brand || u.brand === brand) &&
-      (!category || u.category === category) &&
-      (!fuel || u.fuel === fuel) &&
-      (!transmission || u.transmission === transmission) &&
-      (!maxPrice || u.price <= maxPrice),
-  );
-
+  let list = all.filter((u) => (!q || `${u.brand} ${u.name} ${u.category}`.toLowerCase().includes(q)) && (!brand || u.brand === brand) && (!category || u.category === category) && (!fuel || u.fuel === fuel) && (!transmission || u.transmission === transmission) && (!maxPrice || u.price <= maxPrice));
   list = [...list].sort((a, b) => {
     if (sort === "price-asc") return a.price - b.price;
     if (sort === "price-desc") return b.price - a.price;
@@ -38,57 +28,29 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
     if (sort === "year") return (b.model_year ?? 0) - (a.model_year ?? 0);
     return new Date(b.added_at).getTime() - new Date(a.added_at).getTime();
   });
-
-  const select = (name: string, label: string, value: string, options: string[]) => (
-    <label>
-      {label}
-      <select name={name} defaultValue={value}>
-        <option value="">All</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
-    </label>
-  );
+  const select = (name: string, label: string, value: string, options: string[]) => <label className="filter-field"><span>{label}</span><select name={name} defaultValue={value}><option value="">All {label.toLowerCase()}</option>{options.map((o) => <option key={o} value={o}>{o}</option>)}</select></label>;
+  const activeFilters = Boolean(q || brand || category || fuel || transmission || maxPrice);
 
   return (
-    <div className="container section">
-      <h1>Pre-owned vehicles</h1>
-      <form className="filters" method="get">
-        <label>
-          Search
-          <input name="q" defaultValue={one(sp.q)} placeholder="Brand or model" />
-        </label>
-        {select("brand", "Brand", brand, uniq(all.map((u) => u.brand)))}
-        {select("category", "Type", category, uniq(all.map((u) => u.category)))}
-        {select("fuel", "Fuel", fuel, uniq(all.map((u) => u.fuel)))}
-        {select("transmission", "Transmission", transmission, uniq(all.map((u) => u.transmission)))}
-        <label>
-          Max price (₱)
-          <input name="max" type="number" min="0" step="50000" defaultValue={maxPrice || ""} placeholder="Any" />
-        </label>
-        <label>
-          Sort by
-          <select name="sort" defaultValue={sort}>
-            <option value="newest">Newest listed</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-            <option value="year">Newest model year</option>
-            <option value="mileage">Lowest mileage</option>
-          </select>
-        </label>
-        <div className="filter-actions">
-          <button type="submit">Apply</button>
-          <Link href="/vehicles" className="link-btn">Reset</Link>
-        </div>
-      </form>
-
-      <p className="muted">{list.length} {list.length === 1 ? "vehicle" : "vehicles"} found</p>
-      {list.length === 0 ? (
-        <p className="empty">No vehicles match your filters. Try resetting them.</p>
-      ) : (
-        <div className="grid">
-          {list.map((u) => <VehicleCard key={u.unit_id} unit={u} />)}
-        </div>
-      )}
+    <div className="catalog-page">
+      <div className="catalog-banner"><div className="container"><span className="eyebrow eyebrow-light">PRE-OWNED VEHICLES · BACOLOD</span><h1>Find the one that <em>fits you.</em></h1><p>Browse our current selection of pre-owned vehicles. Use the filters to make your search easier.</p><div className="catalog-banner-meta"><span>{all.length} vehicles in the catalog</span><span>Cars · Motorcycles · More</span></div></div></div>
+      <div className="container section catalog-content">
+        <Reveal><div className="catalog-toolbar"><div><span className="eyebrow">BROWSE INVENTORY</span><h2>{list.length} {list.length === 1 ? "vehicle" : "vehicles"} to explore</h2></div><Link href="/contact" className="text-link">Need help choosing? <ArrowUpRight size={16} /></Link></div></Reveal>
+        <form className="filter-panel" method="get">
+          <div className="filter-panel-title"><span><SlidersHorizontal size={17} /> Refine your search</span>{activeFilters && <Link href="/vehicles">Clear all</Link>}</div>
+          <div className="filter-grid">
+            <label className="filter-field filter-search"><span>Keyword</span><input name="q" defaultValue={one(sp.q)} placeholder="Try Toyota, Honda, Vios…" /></label>
+            {select("brand", "Brand", brand, uniq(all.map((u) => u.brand)))}
+            {select("category", "Vehicle type", category, uniq(all.map((u) => u.category)))}
+            {select("fuel", "Fuel type", fuel, uniq(all.map((u) => u.fuel)))}
+            {select("transmission", "Transmission", transmission, uniq(all.map((u) => u.transmission)))}
+            <label className="filter-field"><span>Maximum price (₱)</span><input name="max" type="number" min="0" step="50000" defaultValue={maxPrice || ""} placeholder="No limit" /></label>
+            <label className="filter-field"><span>Sort by</span><select name="sort" defaultValue={sort}><option value="newest">Recently listed</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="year">Newest model year</option><option value="mileage">Lowest mileage</option></select></label>
+          </div>
+          <div className="filter-actions"><button type="submit" className="button button-primary">Apply filters <ArrowUpRight size={15} /></button><Link href="/vehicles" className="button button-quiet">Reset search</Link></div>
+        </form>
+        {list.length === 0 ? <div className="empty-state empty-state-large"><span className="empty-icon"><SlidersHorizontal size={22} /></span><h3>No matching vehicles</h3><p>Try adjusting your filters or clearing your search to see the full inventory.</p><Link href="/vehicles" className="button button-primary">Clear filters</Link></div> : <div className="vehicle-grid">{list.map((u, i) => <Reveal key={u.unit_id} delay={(i % 4) * .04}><VehicleCard unit={u} /></Reveal>)}</div>}
+      </div>
     </div>
   );
 }

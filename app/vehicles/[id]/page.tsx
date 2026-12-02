@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Fuel, Gauge, MapPin, Palette, Phone, Settings2, ShieldCheck } from "lucide-react";
 import VehicleCard from "@/components/VehicleCard";
+import Reveal from "@/components/Reveal";
 import { getCatalog, getUnit } from "@/lib/catalog";
 import { km, listedAgo, peso, store } from "@/lib/format";
-import { vehicleImageInfo } from "@/lib/images";
+import { vehicleImage } from "@/lib/images";
 
 type Props = { params: Promise<{ id: string }> };
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const unit = await getUnit(decodeURIComponent((await params).id));
   return { title: unit ? `${unit.model_year ?? ""} ${unit.name}`.trim() : "Vehicle not found" };
@@ -17,70 +18,48 @@ export default async function VehicleDetail({ params }: Props) {
   const id = decodeURIComponent((await params).id);
   const unit = await getUnit(id);
   if (!unit) notFound();
-
   const reserved = unit.status === "Reserved";
-  const photo = vehicleImageInfo(unit.sku);
-  const related = (await getCatalog())
-    .filter((u) => u.unit_id !== unit.unit_id && u.category === unit.category)
-    .slice(0, 3);
-
-  const specs: [string, string][] = [
-    ["Brand", unit.brand],
-    ["Type", unit.category],
-    ["Model year", unit.model_year ? String(unit.model_year) : "—"],
-    ["Mileage", km(unit.mileage_km)],
-    ["Transmission", unit.transmission ?? "—"],
-    ["Fuel", unit.fuel ?? "—"],
-    ["Color", unit.color],
+  const related = (await getCatalog()).filter((u) => u.unit_id !== unit.unit_id && u.category === unit.category && u.status === "In Stock").slice(0, 3);
+  const specs = [
+    { label: "Brand", value: unit.brand, icon: ShieldCheck },
+    { label: "Vehicle type", value: unit.category, icon: Settings2 },
+    { label: "Model year", value: unit.model_year ? String(unit.model_year) : "Not specified", icon: CalendarDays },
+    { label: "Mileage", value: km(unit.mileage_km), icon: Gauge },
+    { label: "Transmission", value: unit.transmission ?? "Not specified", icon: Settings2 },
+    { label: "Fuel type", value: unit.fuel ?? "Not specified", icon: Fuel },
+    { label: "Color", value: unit.color || "Not specified", icon: Palette },
   ];
+  const phoneHref = store.phone.replace(/[^+\d]/g, "");
 
   return (
-    <div className="container section">
-      <p className="crumbs"><Link href="/vehicles">← All vehicles</Link></p>
-      <div className="detail">
-        <div className="detail-img">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={photo.src} alt={`${unit.model_year ?? ""} ${unit.name}`} />
-          {photo.isReferencePhoto && <span className="photo-note">Model reference photo · not the actual stock unit</span>}
+    <div className="detail-page container section">
+      <Link href="/vehicles" className="back-link"><ArrowLeft size={16} /> Back to showroom</Link>
+      <div className="detail-layout">
+        <div className="detail-main">
+          <Reveal><div className="detail-photo-wrap"><div className="detail-photo">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={vehicleImage(unit.sku)} alt={`${unit.model_year ?? ""} ${unit.name}`} />
+          </div><span className={`status-pill detail-status ${reserved ? "status-reserved" : "status-available"}`}><i />{reserved ? "Reserved" : "Available to view"}</span></div></Reveal>
+          <Reveal><section className="detail-spec-section"><div className="eyebrow">VEHICLE OVERVIEW</div><h2>Know the details.</h2><div className="spec-grid">{specs.map(({ label, value, icon: Icon }) => <div className="spec-item" key={label}><span className="spec-icon"><Icon size={17} /></span><span><small>{label}</small><strong>{value}</strong></span></div>)}</div></section></Reveal>
+          <Reveal><div className="detail-note"><ShieldCheck size={20} /><div><strong>Take a closer look before you decide.</strong><p>Vehicle details shown here are based on the information currently available in our catalog. Contact the dealership to ask about condition, history, and viewing arrangements.</p></div></div></Reveal>
         </div>
-        <div>
-          <span className={`badge inline ${reserved ? "badge-reserved" : "badge-ok"}`}>
-            {reserved ? "Reserved" : "Available"}
-          </span>
-          <h1>{unit.model_year ? `${unit.model_year} ` : ""}{unit.name}</h1>
-          <p className="price big">{peso(unit.price)}</p>
-          <p className="muted">{listedAgo(unit.added_at)}</p>
-
-          <table className="specs">
-            <tbody>
-              {specs.map(([k, v]) => (
-                <tr key={k}><th>{k}</th><td>{v}</td></tr>
-              ))}
-            </tbody>
-          </table>
-
-          <div className="contact">
-            <h2>{reserved ? "This vehicle is currently reserved" : "Interested in this vehicle?"}</h2>
-            <p>
-              {reserved
-                ? "Ask our team about similar vehicles or whether it becomes available again."
-                : "Visit our showroom to view it and take a test drive."}
-            </p>
-            <p><strong>{store.name}</strong><br />{store.location}</p>
-            {store.phone && <p>Call us: <a href={`tel:${store.phone.replace(/\s+/g, "")}`}>{store.phone}</a></p>}
-            <p className="small muted">Mention vehicle code {unit.unit_id} when you contact us.</p>
+        <aside className="detail-sidebar">
+          <div className="detail-side-card">
+            <div className="vehicle-card-kicker"><span>{unit.brand}</span><span>{unit.category}</span></div>
+            <h1>{unit.model_year ? `${unit.model_year} ` : ""}{unit.name}</h1>
+            <p className="detail-listed">{listedAgo(unit.added_at)}</p>
+            <div className="detail-price">{peso(unit.price)}</div>
+            <div className="detail-unit-code">Vehicle reference <strong>{unit.unit_id}</strong></div>
+            <div className="detail-contact-divider" />
+            <h3>{reserved ? "Currently reserved" : "Interested in this vehicle?"}</h3>
+            <p className="muted">{reserved ? "Ask our team about this vehicle or other available options in the same category." : "Get in touch to ask questions or arrange a visit to see it in person."}</p>
+            {store.phone ? <a className="button button-primary button-full" href={`tel:${phoneHref}`}><Phone size={17} /> Call {store.phone}</a> : <Link href="/contact" className="button button-primary button-full">Contact the dealership <ArrowUpRight size={17} /></Link>}
+            <div className="detail-location"><MapPin size={16} /><span>{store.location}</span></div>
           </div>
-        </div>
+          <div className="detail-help-card"><strong>Still comparing?</strong><p>Explore other pre-owned vehicles and find an option that works for you.</p><Link href="/vehicles" className="text-link">Browse all vehicles <ArrowUpRight size={15} /></Link></div>
+        </aside>
       </div>
-
-      {related.length > 0 && (
-        <section className="section">
-          <h2>Similar vehicles</h2>
-          <div className="grid">
-            {related.map((u) => <VehicleCard key={u.unit_id} unit={u} />)}
-          </div>
-        </section>
-      )}
+      {related.length > 0 && <section className="related-section"><Reveal><div className="section-heading-row"><div><span className="eyebrow">MORE TO EXPLORE</span><h2>Similar vehicles.</h2></div><Link href={`/vehicles?category=${encodeURIComponent(unit.category)}`} className="text-link">See all {unit.category} <ArrowUpRight size={16} /></Link></div></Reveal><div className="vehicle-grid">{related.map((u, i) => <Reveal key={u.unit_id} delay={i * .07}><VehicleCard unit={u} /></Reveal>)}</div></section>}
     </div>
   );
 }
