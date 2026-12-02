@@ -1,5 +1,5 @@
 {
-  "name": "zyrill-customer",
+  "name": "customer-vehicle-showroom",
   "version": "0.2.0",
   "private": true,
   "scripts": {
@@ -9,8 +9,6 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "lucide-react": "^0.468.0",
-    "motion": "^12.0.0",
     "next": "16.4.6",
     "next-themes": "^0.4.4",
     "react": "19.3.1",

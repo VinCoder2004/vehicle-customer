@@ -1,6 +1,5 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
 import VehicleCard from "@/components/VehicleCard";
 import Reveal from "@/components/Reveal";
 import { getCatalog } from "@/lib/catalog";
@@ -36,13 +35,13 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
 
   return (
     <div className="catalog-page">
-      <div className="catalog-banner"><div className="container"><span className="eyebrow eyebrow-light">PRE-OWNED VEHICLES · BACOLOD</span><h1>Find the one that <em>fits you.</em></h1><p>Browse our current selection of pre-owned vehicles. Use the filters to make your search easier.</p><div className="catalog-banner-meta"><span>{all.length} vehicles in the catalog</span><span>Cars · Motorcycles · More</span></div></div></div>
+      <div className="catalog-banner"><div className="container"><span className="eyebrow eyebrow-light">PRE-OWNED VEHICLES IN BACOLOD</span><h1>Find the one that <em>fits you.</em></h1><p>Browse our current selection of pre-owned vehicles. Use the filters to make your search easier.</p><div className="catalog-banner-meta"><span>{all.length} vehicles in the catalog</span><span>Cars, motorcycles and more</span></div></div></div>
       <div className="container section catalog-content">
-        <Reveal><div className="catalog-toolbar"><div><span className="eyebrow">BROWSE INVENTORY</span><h2>{list.length} {list.length === 1 ? "vehicle" : "vehicles"} to explore</h2></div><Link href="/contact" className="text-link">Need help choosing? <ArrowUpRight size={16} /></Link></div></Reveal>
+        <Reveal><div className="catalog-toolbar"><div><span className="eyebrow">BROWSE INVENTORY</span><h2>{list.length} {list.length === 1 ? "vehicle" : "vehicles"} to explore</h2></div><Link href="/contact" className="text-link">Need help choosing?</Link></div></Reveal>
         <form className="filter-panel" method="get">
-          <div className="filter-panel-title"><span><SlidersHorizontal size={17} /> Refine your search</span>{activeFilters && <Link href="/vehicles">Clear all</Link>}</div>
+          <div className="filter-panel-title"><span>Refine your search</span>{activeFilters && <Link href="/vehicles">Clear all</Link>}</div>
           <div className="filter-grid">
-            <label className="filter-field filter-search"><span>Keyword</span><input name="q" maxLength={100} defaultValue={one(sp.q).slice(0, 100)} placeholder="Try Toyota, Honda, Vios…" /></label>
+            <label className="filter-field filter-search"><span>Keyword</span><input name="q" maxLength={100} defaultValue={one(sp.q).slice(0, 100)} placeholder="Try Toyota, Honda or Vios" /></label>
             {select("brand", "Brand", brand, uniq(all.map((u) => u.brand)))}
             {select("category", "Vehicle type", category, uniq(all.map((u) => u.category)))}
             {select("fuel", "Fuel type", fuel, uniq(all.map((u) => u.fuel)))}
@@ -50,9 +49,9 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
             <label className="filter-field"><span>Maximum price (₱)</span><input name="max" type="number" min="0" max="1000000000" step="50000" defaultValue={maxPrice || ""} placeholder="No limit" /></label>
             <label className="filter-field"><span>Sort by</span><select name="sort" defaultValue={sort}><option value="newest">Recently listed</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="year">Newest model year</option><option value="mileage">Lowest mileage</option></select></label>
           </div>
-          <div className="filter-actions"><button type="submit" className="button button-primary">Apply filters <ArrowUpRight size={15} /></button><Link href="/vehicles" className="button button-quiet">Reset search</Link></div>
+          <div className="filter-actions"><button type="submit" className="button button-primary">Apply filters</button><Link href="/vehicles" className="button button-quiet">Reset search</Link></div>
         </form>
-        {list.length === 0 ? <div className="empty-state empty-state-large"><span className="empty-icon"><SlidersHorizontal size={22} /></span><h3>No matching vehicles</h3><p>Try adjusting your filters or clearing your search to see the full inventory.</p><Link href="/vehicles" className="button button-primary">Clear filters</Link></div> : <div className="vehicle-grid">{list.map((u, i) => <Reveal key={u.unit_id} delay={(i % 4) * .04}><VehicleCard unit={u} /></Reveal>)}</div>}
+        {list.length === 0 ? <div className="empty-state empty-state-large"><h3>No matching vehicles</h3><p>Try adjusting your filters or clearing your search to see the full inventory.</p><Link href="/vehicles" className="button button-primary">Clear filters</Link></div> : <div className="vehicle-grid">{list.map((u, i) => <Reveal key={u.unit_id} delay={(i % 4) * .04}><VehicleCard unit={u} /></Reveal>)}</div>}
       </div>
     </div>
   );

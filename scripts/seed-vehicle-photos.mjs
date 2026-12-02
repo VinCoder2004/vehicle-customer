@@ -11,7 +11,6 @@ const force = process.argv.includes("--force");
 const refreshUsed = process.argv.includes("--refresh-used");
 const noResize = process.argv.includes("--no-resize");
 
-// Retry and pacing settings. Override if needed, e.g. --retries=5 --delay=4000
 function readNumberArg(name, fallback) {
   const prefix = `--${name}=`;
   const value = process.argv
@@ -25,9 +24,8 @@ const maxRetries = Math.min(readNumberArg("retries", 4), 8);
 const delayBetweenAssetsMs = readNumberArg("delay", 3000);
 const requestTimeoutMs = 45_000;
 const userAgent =
-  "ZyrillShopPhotoSeeder/1.5 (vehicle catalog used-photo refresh)";
+  "CustomerShowroomPhotoSeeder/1.5 (vehicle catalog used-photo refresh)";
 
-// Vehicle image sources and listing references are listed per asset. These are third-party seller/listing photos; reuse permission is not verified. See each asset note.
 const assets = [
   {
     sku: "EV-ATTO3",
@@ -268,8 +266,6 @@ function getRetryAfterMs(response) {
 
 function getDownloadUrl(asset) {
   const url = new URL(asset.url);
-  // Wikimedia can serve a resized derivative, reducing multi-megabyte originals.
-  // Use --no-resize if you specifically need the original full-resolution file.
   if (
     !noResize &&
     url.hostname === "commons.wikimedia.org" &&
@@ -281,7 +277,6 @@ function getDownloadUrl(asset) {
 }
 
 function retryDelayMs(attempt, retryAfterMs = 0) {
-  // Backoff: 8s, 16s, 32s, 64s, plus small jitter. Honour longer server guidance.
   const exponential = Math.min(8_000 * 2 ** attempt, 90_000);
   const jitter = Math.floor(Math.random() * 1_500);
   return Math.max(exponential + jitter, retryAfterMs);
@@ -359,7 +354,7 @@ let skipped = 0;
 let failed = 0;
 
 console.log(
-  `Zyrill vehicle photo seeder | ${assets.length} configured sources`,
+  `Customer showroom photo seeder | ${assets.length} configured sources`,
 );
 console.log(
   `Retries per image: ${maxRetries} | Delay between images: ${delayBetweenAssetsMs}ms`,
@@ -402,7 +397,7 @@ for (let index = 0; index < assets.length; index++) {
 
   try {
     console.log(
-      `${shouldRefreshThisAsset ? "Refreshing" : "Downloading"} ${asset.filename} (${asset.sku})${asset.angle ? ` — ${asset.angle}` : ""}...`,
+      `${shouldRefreshThisAsset ? "Refreshing" : "Downloading"} ${asset.filename} (${asset.sku})${asset.angle ? ` (${asset.angle})` : ""}...`,
     );
     const bytes = await downloadAsset(asset);
     await fs.writeFile(temporaryDestination, bytes);

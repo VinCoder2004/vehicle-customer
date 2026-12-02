@@ -1,11 +1,7 @@
-Zyrill Customer navigation correction
+Customer showroom update
 
-Changed:
-- Replaced the "About Zyrill" navigation item with "How it works".
-- Added /how-it-works with a customer journey for a second-hand vehicle dealership.
-- Updated the footer navigation to point to How it works.
-- Kept /about as a redirect to /how-it-works so existing bookmarks do not break.
-- Avoided claims about dealership ownership, company history, or the administrator being the owner.
-- Clarified that reservation requests are reviewed by dealership staff and are not automatically approved.
+The interface now follows the supplied visual reference with a warm neutral palette, restrained terracotta accents, editorial typography, a split hero, simple category rows, and larger vehicle photography.
 
-Apply these files over the existing zyrill-shop project. No database or Zyrill Admin changes are included.
+The latest catalog, filters, vehicle details, contact routes, store configuration, dark mode, and local vehicle photos are preserved. The interface uses lightweight CSS transitions and no longer loads the Motion animation library. Repeated scroll-reveal wrappers are server-rendered and do not add client-side observers.
+
+No admin application, database schema, policies, functions, grants, or records were changed.

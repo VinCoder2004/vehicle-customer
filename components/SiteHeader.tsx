@@ -2,11 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "motion/react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ThemeToggle from "@/components/ThemeToggle";
-import BrandMark from "@/components/BrandMark";
 
 const links = [
   { href: "/", label: "Home" },
@@ -18,11 +15,13 @@ const links = [
 export default function SiteHeader({ brand }: { brand: string }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => setOpen(false), [pathname]);
+
   return (
     <header className="site-header">
       <div className="container header-inner">
         <Link href="/" className="brand-lockup" onClick={() => setOpen(false)} aria-label={`${brand} home`}>
-          <BrandMark />
           <span className="brand-name">{brand}<small>PRE-OWNED VEHICLES</small></span>
         </Link>
         <nav className="desktop-nav" aria-label="Main navigation">
@@ -34,21 +33,19 @@ export default function SiteHeader({ brand }: { brand: string }) {
         </nav>
         <div className="header-actions">
           <ThemeToggle />
-          <Link href="/vehicles" className="button button-primary header-cta">Find a vehicle <ArrowUpRight size={16} /></Link>
-          <button className="mobile-menu-button" type="button" onClick={() => setOpen((v) => !v)} aria-label={open ? "Close menu" : "Open menu"}>
-            {open ? <X size={21} /> : <Menu size={21} />}
+          <Link href="/vehicles" className="button button-primary header-cta">Find a vehicle</Link>
+          <button className="mobile-menu-button" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation">
+            {open ? "Close" : "Menu"}
           </button>
         </div>
       </div>
-      <AnimatePresence>
-        {open && (
-          <motion.nav className="mobile-nav" aria-label="Mobile navigation" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.22 }}>
-            {links.map((link) => (
-              <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={pathname === link.href ? "mobile-nav-link active" : "mobile-nav-link"}>{link.label}<ArrowUpRight size={16} /></Link>
-            ))}
-          </motion.nav>
-        )}
-      </AnimatePresence>
+      <nav id="mobile-navigation" className={`mobile-nav${open ? " is-open" : ""}`} aria-label="Mobile navigation" aria-hidden={!open}>
+        {links.map((link) => (
+          <Link key={link.href} href={link.href} onClick={() => setOpen(false)} className={pathname === link.href || (link.href === "/vehicles" && pathname.startsWith("/vehicles")) ? "mobile-nav-link active" : "mobile-nav-link"} tabIndex={open ? 0 : -1}>
+            {link.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }
