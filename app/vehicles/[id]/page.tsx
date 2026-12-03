@@ -54,7 +54,8 @@ export default async function VehicleDetail({ params }: Props) {
             <div className="detail-contact-divider" />
             <h3>{reserved ? "Currently reserved" : "Interested in this vehicle?"}</h3>
             <p className="muted">{reserved ? "Ask our team about this vehicle or other available options in the same category." : "Get in touch to ask questions or arrange a visit to see it in person."}</p>
-            {store.phone ? <a className="button button-primary button-full" href={`tel:${phoneHref}`}>Call {store.phone}</a> : <Link href="/contact" className="button button-primary button-full">Contact the dealership</Link>}
+            {!reserved && <Link href={`/reserve/${encodeURIComponent(unit.unit_id)}`} className="button button-primary button-full">Reserve this vehicle</Link>}
+            {store.phone ? <a className={`button ${reserved ? "button-primary" : "button-outline"} button-full detail-contact-btn`} href={`tel:${phoneHref}`}>Call {store.phone}</a> : <Link href="/contact" className={`button ${reserved ? "button-primary" : "button-outline"} button-full detail-contact-btn`}>Contact the dealership</Link>}
             <div className="detail-location">{store.location}</div>
           </div>
           <div className="detail-help-card"><strong>Still comparing?</strong><p>Explore other pre-owned vehicles and find an option that works for you.</p><Link href="/vehicles" className="text-link">Browse all vehicles</Link></div>

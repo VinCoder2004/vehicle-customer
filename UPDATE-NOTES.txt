@@ -1,7 +1,0 @@
-Customer showroom update
-
-The interface now follows the supplied visual reference with a warm neutral palette, restrained terracotta accents, editorial typography, a split hero, simple category rows, and larger vehicle photography.
-
-The latest catalog, filters, vehicle details, contact routes, store configuration, dark mode, and local vehicle photos are preserved. The interface uses lightweight CSS transitions and no longer loads the Motion animation library. Repeated scroll-reveal wrappers are server-rendered and do not add client-side observers.
-
-No admin application, database schema, policies, functions, grants, or records were changed.

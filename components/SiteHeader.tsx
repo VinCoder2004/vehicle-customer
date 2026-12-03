@@ -12,7 +12,7 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
-export default function SiteHeader({ brand }: { brand: string }) {
+export default function SiteHeader({ brand, signedIn = false }: { brand: string; signedIn?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
@@ -33,6 +33,7 @@ export default function SiteHeader({ brand }: { brand: string }) {
         </nav>
         <div className="header-actions">
           <ThemeToggle />
+          <Link href={signedIn ? "/account" : "/login"} className="nav-link account-link">{signedIn ? "My account" : "Log in"}</Link>
           <Link href="/vehicles" className="button button-primary header-cta">Find a vehicle</Link>
           <button className="mobile-menu-button" type="button" onClick={() => setOpen((value) => !value)} aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-navigation">
             {open ? "Close" : "Menu"}
@@ -45,6 +46,7 @@ export default function SiteHeader({ brand }: { brand: string }) {
             {link.label}
           </Link>
         ))}
+        <Link href={signedIn ? "/account" : "/login"} onClick={() => setOpen(false)} className="mobile-nav-link" tabIndex={open ? 0 : -1}>{signedIn ? "My account" : "Log in"}</Link>
       </nav>
     </header>
   );

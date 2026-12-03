@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 function getSupabaseOrigin(): string {
@@ -14,7 +15,7 @@ function getSupabaseOrigin(): string {
   }
 }
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const nonce = randomBytes(18).toString("base64");
   const supabaseOrigin = getSupabaseOrigin();
   const production = process.env.NODE_ENV === "production";
@@ -47,6 +48,26 @@ export function proxy(request: NextRequest) {
 
   if (production) {
     response.headers.set("Strict-Transport-Security", "max-age=31536000");
+  }
+
+  // Refresh an expiring customer session so people stay logged in (only when they already have a session cookie).
+  const hasSession = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("-auth-token"));
+  const supabaseUrl = process.env.SUPABASE_URL;
+  const anonKey = process.env.SUPABASE_ANON_KEY;
+  if (hasSession && supabaseUrl && anonKey && !anonKey.startsWith("sb_secret_")) {
+    try {
+      const supabase = createServerClient(supabaseUrl, anonKey, {
+        cookies: {
+          getAll: () => request.cookies.getAll(),
+          setAll: (list) => {
+            for (const { name, value, options } of list) response.cookies.set(name, value, options);
+          },
+        },
+      });
+      await supabase.auth.getSession(); // only refreshes the token when it is about to expire
+    } catch {
+      // never block a page because the refresh failed
+    }
   }
 
   return response;
