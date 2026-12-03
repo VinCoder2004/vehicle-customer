@@ -22,6 +22,8 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
   const requestedSort = one(sp.sort);
   const sort = allowedSorts.has(requestedSort) ? requestedSort : "newest";
   const all = await getCatalog();
+  const availableCount = all.filter((unit) => unit.status === "In Stock").length;
+  const reservedCount = all.filter((unit) => unit.status === "Reserved").length;
   let list = all.filter((u) => (!q || `${u.brand} ${u.name} ${u.category}`.toLowerCase().includes(q)) && (!brand || u.brand === brand) && (!category || u.category === category) && (!fuel || u.fuel === fuel) && (!transmission || u.transmission === transmission) && (!maxPrice || u.price <= maxPrice));
   list = [...list].sort((a, b) => {
     if (sort === "price-asc") return a.price - b.price;
@@ -35,7 +37,7 @@ export default async function Vehicles({ searchParams }: { searchParams: Promise
 
   return (
     <div className="catalog-page">
-      <div className="catalog-banner"><div className="container"><span className="eyebrow eyebrow-light">PRE-OWNED VEHICLES IN BACOLOD</span><h1>Find the one that <em>fits you.</em></h1><p>Browse our current selection of pre-owned vehicles. Use the filters to make your search easier.</p><div className="catalog-banner-meta"><span>{all.length} vehicles in the catalog</span><span>Cars, motorcycles and more</span></div></div></div>
+      <div className="catalog-banner"><div className="container"><span className="eyebrow eyebrow-light">PRE-OWNED VEHICLES IN BACOLOD</span><h1>Find the one that <em>fits you.</em></h1><p>Browse our current selection of pre-owned vehicles. Use the filters to make your search easier.</p><div className="catalog-banner-meta"><span>{availableCount} available</span><span>{reservedCount} reserved</span><span>{all.length} total vehicles</span></div></div></div>
       <div className="container section catalog-content">
         <Reveal><div className="catalog-toolbar"><div><span className="eyebrow">BROWSE INVENTORY</span><h2>{list.length} {list.length === 1 ? "vehicle" : "vehicles"} to explore</h2></div><Link href="/contact" className="text-link">Need help choosing?</Link></div></Reveal>
         <form className="filter-panel" method="get">

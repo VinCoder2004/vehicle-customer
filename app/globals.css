@@ -132,6 +132,8 @@ h3 { letter-spacing: -.025em; }
 .vehicle-card-image img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
 .vehicle-card:hover .vehicle-card-image img { transform: scale(1.025); }
 .status-pill { position: absolute; top: 13px; left: 13px; display: inline-flex; align-items: center; padding: 7px 9px; border: 1px solid rgba(255,255,255,.24); border-radius: 2px; background: rgba(28,32,28,.78); color: #fff; font-size: .65rem; font-weight: 700; }
+.status-pill.status-available { border-color: rgba(167, 243, 208, .55); background: rgba(6, 95, 70, .94); color: #ecfdf5; }
+.status-pill.status-reserved { border-color: rgba(253, 230, 138, .6); background: rgba(146, 64, 14, .95); color: #fffbeb; }
 .vehicle-card-content { padding: 17px 1px 0; }
 .vehicle-card-kicker { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: .62rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .vehicle-card-content h3 { margin: 8px 0 13px; font: 500 clamp(1.35rem, 2vw, 1.8rem) "Fraunces", Georgia, serif; }
